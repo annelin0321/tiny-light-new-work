@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微光新事 | Gospel & Design</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Zen Maru Gothic (圓體) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400;500;700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // 調整背景色：更深沉的墨色，帶一點暖綠調
+                        night: '#0F1A17', 
+                        // 調整卡片背景：參考圖片的深綠色，更加厚實
+                        surface: '#1F332D', 
+                        // 調整品牌色：沈穩的森林綠
+                        brand: '#2A453D', 
+                        // 新增：深橄欖綠 (用於商品詳情欄位)
+                        olive: '#2F3E35',
+                        // 調整主文字：稍微降低亮度，讓視覺更柔和
+                        starlight: '#F0F2E6', 
+                        // 調整強調色：參考圖片的香檳金/古銅金，去除刺眼的亮黃
+                        gold: '#CBB37A', 
+                        // 調整次要文字
+                        moon: '#B8C2BC', 
+                        accent: '#e2e8f0'
+                    },
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Quicksand"', 'sans-serif'],
+                        serif: ['"Zen Maru Gothic"', 'sans-serif'], 
+                    },
+                    borderRadius: {
+                        'xl': '1rem',
+                        '2xl': '1.5rem',
+                        '3xl': '2rem',
+                        '4xl': '2.5rem',
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(42, 69, 61, 0.3)',
+                        // 金色光暈同步調整為香檳金
+                        'gold-glow': '0 0 25px rgba(203, 179, 122, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0F1A17; /* 同步更新背景 */
+            color: #F0F2E6;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            overflow-x: hidden;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F1A17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A453D;
+            border-radius: 10px;
+        }
+
+        /* Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 導覽列：減少透明度，增加厚實感，去除「塑膠」反光 */
+        .nav-glass {
+            background: rgba(23, 38, 34, 0.9); /* 提高不透明度 */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05); /* 邊框變細微 */
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* 卡片玻璃擬態調整：霧面質感 */
+        .glass-card {
+            /* 使用更深的綠色底，減少透明度 */
+            background: rgba(31, 51, 45, 0.6); 
+            backdrop-filter: blur(12px);
+            /* 邊框改用淡淡的香檳金，而非亮白或亮黃 */
+            border: 1px solid rgba(203, 179, 122, 0.15); 
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .glass-card:hover {
+            background: rgba(42, 69, 61, 0.5);
+            transform: translateY(-5px);
+            border-color: rgba(203, 179, 122, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #B8C2BC;
+            transition: color 0.5s ease;
+        }
+        .nav-link:hover {
+            color: #CBB37A; /* 香檳金 */
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #CBB37A;
+            transition: width 0.5s ease;
+            opacity: 0.8;
+        }
+        .nav-link:hover::after {
+            width: 60%;
+        }
+
+        /* Category Button Active State */
+        .category-btn.active {
+            background-color: #2A453D;
+            color: #CBB37A;
+            border-color: #2A453D;
+            box-shadow: 0 0 15px rgba(31, 51, 45, 0.5);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .floating {
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        /* New decorative animations */
+        .float-slow { animation: float 10s ease-in-out infinite; }
+        .float-delay-1 { animation: float 9s ease-in-out infinite; animation-delay: 1s; }
+        .float-delay-2 { animation: float 11s ease-in-out infinite; animation-delay: 2s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+        .twinkle {
+            animation: twinkle 4s ease-in-out infinite;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #CBB37A;
+            box-shadow: 0 0 0 1px rgba(203, 179, 122, 0.3); /* 改為更細緻的 Focus 效果 */
+        }
+        
+        .section-title-line {
+            height: 1px;
+            /* 漸層改為深綠色 */
+            background: linear-gradient(90deg, transparent, #2A453D, transparent);
+        }
+
+        .fab-glow {
+            animation: pulse-glow 3s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(203, 179, 122, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(203, 179, 122, 0.5); }
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col selection:bg-brand selection:text-white">
+
+    <!-- Canvas for Stars and Flowing Lines -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-500 py-4" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="nav-glass rounded-full px-8 py-4 flex items-center justify-between">
+                <div class="flex-shrink-0 flex items-center gap-3 cursor-pointer opacity-90 hover:opacity-100 transition" onclick="scrollToSection('home')">
+                    <!-- Adjusted h-10 to h-11 (10% larger) -->
+                    <img src="https://www.dropbox.com/scl/fi/ind5cfl4yl67afli1nqog/logo1.png?rlkey=we1wzh5jetouav0iju0o2gs0o&st=493ccg6d&raw=1" alt="微光新事 Logo" class="h-11 w-auto object-contain">
+                    <!-- Updated font weight to font-light -->
+                    <span class="text-xl font-light tracking-widest text-starlight hidden sm:block">微光新事</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="flex items-center space-x-12">
+                        <a href="#home" class="nav-link text-sm tracking-widest font-medium">首頁</a>
+                        <a href="#products" class="nav-link text-sm tracking-widest font-medium">微光選物</a>
+                        <a href="#feed" class="nav-link text-sm tracking-widest font-medium">耶穌加油站</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button onclick="toggleCart()" class="relative text-starlight hover:text-gold transition group p-1">
+                        <i class="fa-solid fa-cart-shopping text-lg group-hover:scale-110 transition-transform"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-gold text-night text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center hidden opacity-90">0</span>
+                    </button>
+                    <!-- Mobile menu button -->
+                    <button class="md:hidden text-starlight hover:text-gold transition" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                        <i class="fa-solid fa-bars-staggered text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden absolute top-24 left-4 right-4 nav-glass rounded-3xl z-40" id="mobile-menu">
+            <div class="px-6 py-6 space-y-4 text-center">
+                <a href="#home" class="block text-starlight hover:text-gold py-2 tracking-widest font-light">首頁</a>
+                <a href="#products" class="block text-starlight hover:text-gold py-2 tracking-widest font-light">微光選物</a>
+                <a href="#feed" class="block text-starlight hover:text-gold py-2 tracking-widest font-light">耶穌加油站</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative overflow-hidden">
+        
+        <!-- Decorative Floating Symbols (New) -->
+        <div class="absolute top-1/4 left-[15%] text-brand/30 text-4xl float-delay-1 opacity-50">
+            <i class="fa-solid fa-fish transform -rotate-12"></i>
+        </div>
+        <div class="absolute bottom-1/4 right-[15%] text-gold/20 text-3xl float-delay-2 opacity-60">
+            <i class="fa-solid fa-fish transform rotate-12"></i>
+        </div>
+        <div class="absolute top-1/3 right-[25%] text-starlight/10 text-xl twinkle">
+            <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="absolute bottom-1/3 left-[20%] text-gold/10 text-2xl twinkle" style="animation-delay: 1.5s;">
+            <i class="fa-regular fa-star"></i>
+        </div>
+
+        <div class="text-center px-6 z-10 max-w-3xl mx-auto mt-10">
+            <div class="mb-12 floating flex justify-center items-center gap-6 opacity-80">
+                <span class="text-gold/40 text-xs"><i class="fa-solid fa-star"></i></span>
+                <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-gold"></span>
+                <!-- Logo Image Placeholder or Main Icon -->
+                <div class="relative">
+                    <i class="fa-solid fa-moon text-starlight text-4xl shadow-gold-glow rounded-full"></i>
+                    <i class="fa-solid fa-fish text-brand absolute -bottom-2 -right-2 text-sm transform -rotate-12"></i>
+                </div>
+                <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-gold"></span>
+                <span class="text-gold/40 text-xs"><i class="fa-solid fa-star"></i></span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-medium text-starlight mb-10 tracking-[0.15em] leading-[1.6]">
+                在深邃的夜裡<br>
+                <span class="text-gold text-2xl md:text-4xl block mt-4 font-light drop-shadow-lg">遇見溫柔的光</span>
+            </h1>
+            <p class="text-moon text-base md:text-lg mb-16 leading-[2.2] font-light tracking-wider opacity-90 relative inline-block">
+                我們尋找那些微小的、安靜的、卻充滿力量的事物。<br>
+                每一份選物，都是一個無聲的禱告。<br>
+                在這裡，讓心慢下來，與祂的平安相遇。
+                <!-- Small deco -->
+                <span class="absolute -right-8 top-0 text-brand/20 text-lg"><i class="fa-solid fa-star-of-life"></i></span>
+            </p>
+            <div class="flex justify-center">
+                <button onclick="scrollToSection('products')" class="group relative px-10 py-4 overflow-hidden rounded-full bg-brand/20 hover:bg-brand/40 transition-all duration-500 border border-brand/30">
+                    <span class="relative z-10 text-starlight text-sm tracking-[0.2em] transition duration-500 group-hover:text-gold">開始選購</span>
+                    <div class="absolute inset-0 bg-brand/10 rounded-full group-hover:scale-105 transition-transform duration-500 opacity-60"></div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-32 relative scroll-mt-20">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center mb-16">
+                <h2 class="text-2xl font-medium text-starlight mb-6 tracking-[0.2em] opacity-90 flex items-center justify-center gap-3">
+                    <span class="text-brand/40 text-sm"><i class="fa-solid fa-fish"></i></span>
+                    微光選物
+                    <span class="text-brand/40 text-sm"><i class="fa-solid fa-fish fa-flip-horizontal"></i></span>
+                </h2>
+                <div class="section-title-line w-24 mx-auto mb-6"></div>
+                <p class="text-moon text-sm tracking-wider font-light">讓信仰成為生活中的美好點綴</p>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="flex flex-wrap justify-center gap-4 mb-16" id="category-filters">
+                <!-- Categories injected via JS -->
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12" id="product-list">
+                <!-- Products will be injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Jesus Gas Station -->
+    <section id="feed" class="py-32 relative">
+        <div class="max-w-3xl mx-auto px-6">
+            <div class="text-center mb-24">
+                <h2 class="text-2xl font-medium text-starlight mb-6 tracking-[0.2em] opacity-90 flex items-center justify-center gap-3">
+                    <span class="text-gold/60 text-xs"><i class="fa-solid fa-star"></i></span>
+                    耶穌加油站
+                    <span class="text-gold/60 text-xs"><i class="fa-solid fa-star"></i></span>
+                </h2>
+                <div class="section-title-line w-24 mx-auto mb-6"></div>
+                <p class="text-moon text-sm tracking-wider font-light">來自社群的微小感動</p>
+            </div>
+
+            <!-- Fake FB Post Cards -->
+            <div class="space-y-12" id="feed-container">
+                <!-- Post 1 -->
+                <div class="glass-card p-10 rounded-2xl relative">
+                    <i class="fa-solid fa-quote-left absolute top-8 left-8 text-6xl text-gold/10 -z-10"></i>
+                    <!-- Decorative corner stamp -->
+                    <div class="absolute top-6 right-6 opacity-20 text-brand">
+                        <i class="fa-solid fa-fish text-4xl transform rotate-45"></i>
+                    </div>
+
+                    <div class="flex items-center mb-8">
+                        <div class="w-10 h-10 rounded-full bg-brand/20 flex items-center justify-center text-starlight text-xs font-bold mr-4">微</div>
+                        <div>
+                            <h3 class="font-medium text-starlight text-sm tracking-wide opacity-90">微光新事 Official</h3>
+                            <p class="text-xs text-moon/70 mt-1 font-light tracking-wide">2 小時前</p>
+                        </div>
+                    </div>
+                    <div class="pl-2 border-l border-gold/30 mb-6">
+                        <p class="text-starlight/90 leading-[2.2] font-light text-base pl-4">
+                            「我將這些事告訴你們，是要叫你們在我裡面有平安。在世上你們有苦難，但你們可以放心，我已經勝了世界。」<br>
+                            <span class="block mt-4 text-gold text-sm">— 約翰福音 16:33</span>
+                        </p>
+                    </div>
+                    <p class="text-moon font-light text-sm leading-loose mb-8">
+                        今晚，願這份來自星空的平安，充滿你的心。不需要憂慮明天，因為祂掌管明天。
+                    </p>
+
+                    <div class="h-56 bg-gradient-to-b from-brand/5 to-transparent rounded-xl flex items-center justify-center mb-8 relative overflow-hidden group">
+                         <div class="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition duration-1000"></div>
+                         <div class="text-center transform transition duration-1000 group-hover:translate-y-[-5px]">
+                            <i class="fa-solid fa-dove text-3xl text-gold/60 mb-3 block opacity-80"></i>
+                            <span class="text-starlight/80 italic text-lg tracking-widest font-light font-serif">Peace be with you</span>
+                         </div>
+                    </div>
+                    <div class="flex gap-8 text-moon/60 text-xs tracking-wider border-t border-white/5 pt-6">
+                        <span class="hover:text-gold transition cursor-pointer">喜歡</span>
+                        <span class="hover:text-gold transition cursor-pointer">留言</span>
+                        <span class="hover:text-gold transition cursor-pointer">分享</span>
+                    </div>
+                </div>
+            </div>
+             <div class="text-center mt-16">
+                <a href="https://www.facebook.com" target="_blank" class="text-moon/50 hover:text-gold transition text-xs tracking-[0.2em] border-b border-transparent hover:border-gold pb-1">
+                    前往 FACEBOOK 查看更多
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#0B1210] py-16 border-t border-brand/10 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-10">
+            <div class="text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start mb-4 opacity-80">
+                     <!-- Adjusted h-12 to h-[53px] (approx 10% larger) -->
+                     <img src="https://www.dropbox.com/scl/fi/ind5cfl4yl67afli1nqog/logo1.png?rlkey=we1wzh5jetouav0iju0o2gs0o&st=493ccg6d&raw=1" alt="微光新事 Logo" class="h-[53px] w-auto object-contain">
+                </div>
+                <p class="text-moon/60 text-xs font-light tracking-widest leading-relaxed">
+                    願主賜福保護你<br>願耶和華使他的臉光照你
+                </p>
+            </div>
+            <div class="flex gap-5">
+                <a href="#" class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-moon/60 hover:text-gold hover:bg-brand/30 transition duration-500"><i class="fa-brands fa-facebook-f text-sm"></i></a>
+                <a href="#" class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-moon/60 hover:text-gold hover:bg-brand/30 transition duration-500"><i class="fa-brands fa-instagram text-sm"></i></a>
+                <a href="https://line.me/R/ti/p/@469cjlho" target="_blank" class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center text-moon/60 hover:text-gold hover:bg-brand/30 transition duration-500"><i class="fa-brands fa-line text-sm"></i></a>
+            </div>
+        </div>
+        <div class="text-center text-moon/30 text-[10px] mt-12 font-light tracking-widest uppercase">
+            &copy; 2024 微光新事. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- FAB: 心情祝福 -->
+    <div class="fixed bottom-8 right-6 z-[80] flex flex-col items-end">
+        <div class="absolute -top-12 right-0 bg-brand/80 backdrop-blur px-3 py-1 rounded-lg text-xs text-starlight whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-500 mb-2 shadow-lg">點擊分享心事，領受祝福</div>
+        <button onclick="toggleBlessingModal()" class="w-16 h-16 rounded-full bg-gold/90 text-[#0F1A17] shadow-gold-glow fab-glow flex items-center justify-center hover:scale-105 transition-transform duration-300 group relative border-2 border-white/10">
+            <i class="fa-regular fa-comment-dots text-2xl"></i>
+            <span class="absolute -bottom-8 text-[10px] text-moon/80 font-light tracking-widest w-20 text-center">心情祝福</span>
+        </button>
+    </div>
+
+    <!-- Mood Blessing Modal -->
+    <div id="blessing-modal" class="fixed inset-0 z-[90] hidden flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-[#0F1A17]/90 backdrop-blur-sm transition-opacity" onclick="toggleBlessingModal()"></div>
+        <div class="relative w-full max-w-lg bg-[#1F332D] rounded-3xl border border-gold/30 shadow-2xl p-8 transform transition-all duration-500 scale-95 opacity-0" id="blessing-content">
+            <!-- Modal Decoration -->
+            <div class="absolute top-2 left-2 text-brand/20 opacity-50"><i class="fa-solid fa-star text-xl"></i></div>
+            <div class="absolute bottom-2 right-2 text-brand/20 opacity-50"><i class="fa-solid fa-fish text-xl"></i></div>
+
+            <button onclick="toggleBlessingModal()" class="absolute top-4 right-4 text-moon hover:text-gold transition w-8 h-8 flex items-center justify-center rounded-full"><i class="fa-solid fa-xmark"></i></button>
+            <div class="text-center mb-6">
+                <!-- Replacement: Five Loaves Two Fish Symbol -->
+                <div class="flex flex-col items-center justify-center mb-4 text-gold animate-pulse">
+                    <!-- 5 Loaves -->
+                    <div class="flex gap-1 mb-1">
+                        <i class="fa-solid fa-cookie text-[10px] opacity-80"></i>
+                        <i class="fa-solid fa-cookie text-[10px] opacity-80"></i>
+                        <i class="fa-solid fa-cookie text-[10px] opacity-80"></i>
+                        <i class="fa-solid fa-cookie text-[10px] opacity-80"></i>
+                        <i class="fa-solid fa-cookie text-[10px] opacity-80"></i>
+                    </div>
+                    <!-- 2 Fish -->
+                    <div class="flex gap-3 text-3xl">
+                        <i class="fa-solid fa-fish"></i>
+                        <i class="fa-solid fa-fish" style="transform: scaleX(-1);"></i>
+                    </div>
+                </div>
+                
+                <h3 class="text-xl font-medium text-starlight tracking-[0.2em]">心情祝福</h3>
+                <p class="text-moon/60 text-xs mt-2 font-light tracking-wider">將你的重擔卸給祂，祂必顧念你</p>
+            </div>
+            <div id="blessing-input-area" class="space-y-4">
+                <textarea id="mood-input" placeholder="告訴我，今天心情還好嗎？有什麼心事想說說..." class="w-full bg-[#0F1A17] border border-brand/20 focus:border-gold/50 rounded-2xl p-4 text-starlight text-sm focus:outline-none resize-none h-32 placeholder-moon/40 leading-relaxed"></textarea>
+                <button onclick="generateBlessing()" class="w-full bg-brand/20 text-starlight border border-brand/30 hover:bg-brand/40 hover:text-gold font-medium py-3 rounded-xl transition-all duration-500 tracking-widest text-sm flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-paper-plane"></i> 領受祝福
+                </button>
+            </div>
+            <div id="blessing-result-area" class="hidden text-center">
+                <div class="py-4">
+                    <div class="inline-block px-3 py-1 bg-brand/20 rounded-full text-starlight/90 text-xs tracking-wider mb-6 border border-brand/20" id="mood-tag">#平安</div>
+                    <p class="text-starlight/90 text-lg leading-loose font-light mb-6" id="verse-text">...</p>
+                    <p class="text-moon/60 text-sm tracking-widest mb-8 font-serif italic" id="verse-ref">...</p>
+                    <div class="bg-[#0F1A17] rounded-xl p-5 border border-brand/20">
+                        <p class="text-moon/80 text-xs leading-relaxed text-left font-light" id="prayer-text">...</p>
+                    </div>
+                </div>
+                <button onclick="resetBlessing()" class="mt-6 text-moon/60 hover:text-gold text-xs tracking-wider border-b border-transparent hover:border-gold pb-1 transition">再抽一張</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-[#0F1A17]/95 backdrop-blur-md transition-opacity" onclick="closeProductModal()"></div>
+        <div class="relative w-full max-w-4xl bg-[#1F332D] rounded-3xl border border-brand/20 shadow-2xl overflow-hidden transform transition-all duration-500 scale-95 opacity-0 flex flex-col md:flex-row" id="product-modal-content">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 text-moon hover:text-white transition w-10 h-10 flex items-center justify-center rounded-full bg-black/20 hover:bg-black/40"><i class="fa-solid fa-xmark text-lg"></i></button>
+            
+            <!-- Left: Image Area -->
+            <div class="w-full md:w-1/2 bg-[#0F1A17] flex items-center justify-center relative p-12 group">
+                 <div class="absolute inset-0 bg-gradient-to-tr from-brand/10 to-transparent opacity-50"></div>
+                 <i id="modal-img-icon" class="fa-solid fa-gift text-8xl text-brand/30 group-hover:text-gold transition duration-700 transform group-hover:scale-110"></i>
+                 <div class="absolute bottom-6 left-6 text-xs text-brand/40 tracking-widest font-light">微光新事 DESIGN</div>
+            </div>
+
+            <!-- Right: Info Area (Updated with bg-olive) -->
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center bg-olive">
+                <span id="modal-category" class="inline-block text-gold/80 text-xs tracking-[0.2em] mb-4 uppercase border border-gold/20 px-2 py-1 rounded w-fit">Category</span>
+                <h2 id="modal-title" class="text-2xl md:text-3xl font-medium text-starlight mb-4 tracking-wide leading-tight">商品名稱</h2>
+                <div id="modal-price" class="text-xl text-gold font-medium mb-8 tracking-wide">NT$ 0</div>
+                
+                <p id="modal-desc" class="text-moon/70 text-sm leading-loose font-light mb-8">
+                    商品詳細介紹...
+                </p>
+
+                <div class="mt-auto space-y-6">
+                    <!-- Qty Selector -->
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs text-moon/60 tracking-widest">數量</span>
+                        <div class="flex items-center bg-[#0F1A17] rounded-lg px-2 border border-brand/20">
+                            <button onclick="adjustModalQty(-1)" class="w-8 h-8 flex items-center justify-center text-moon hover:text-white transition">-</button>
+                            <input type="number" id="modal-qty" value="1" min="1" class="w-10 text-center bg-transparent text-starlight text-sm focus:outline-none" readonly>
+                            <button onclick="adjustModalQty(1)" class="w-8 h-8 flex items-center justify-center text-moon hover:text-white transition">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4 pt-2">
+                        <button onclick="closeProductModal()" class="flex-1 border border-brand/30 text-moon hover:text-starlight hover:border-gold hover:bg-brand/10 font-medium py-3 rounded-xl transition-all duration-300 tracking-widest text-sm">
+                            返回列表
+                        </button>
+                        <button onclick="addToCartFromModal()" class="flex-[2] bg-gold/90 text-[#0F1A17] font-medium py-3 rounded-xl hover:bg-gold transition-all duration-500 shadow-gold-glow tracking-[0.1em] flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-basket-shopping"></i> 加入購物車
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shopping Cart Drawer (Existing) -->
+    <div id="cart-drawer" class="fixed inset-0 z-[110] hidden">
+        <div class="absolute inset-0 bg-[#0F1A17]/90 backdrop-blur-sm transition-opacity" onclick="toggleCart()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-[#1F332D] shadow-2xl transform transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-full border-l border-brand/20 flex flex-col" id="drawer-content">
+            <div class="p-8 border-b border-brand/10 flex justify-between items-center">
+                <h3 class="text-lg font-medium text-starlight tracking-widest opacity-90">購物清單</h3>
+                <button onclick="toggleCart()" class="text-moon hover:text-white w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/5 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-8 space-y-6" id="cart-items-container">
+                <!-- Items injected here -->
+            </div>
+            <div class="p-8 border-t border-brand/10 bg-[#0F1A17]">
+                <div class="flex justify-between items-center mb-8 text-base font-medium text-starlight">
+                    <span class="tracking-widest text-sm text-moon/60">總計金額</span>
+                    <span id="cart-total" class="text-gold text-lg">NT$ 0</span>
+                </div>
+                <div id="checkout-form" class="space-y-4 mb-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" id="cust-name" placeholder="您的姓名" class="w-full bg-[#1F332D] border border-transparent focus:border-gold/40 rounded-lg p-3 text-starlight text-sm focus:outline-none transition placeholder-moon/40">
+                        <input type="text" id="cust-phone" placeholder="聯絡電話" class="w-full bg-[#1F332D] border border-transparent focus:border-gold/40 rounded-lg p-3 text-starlight text-sm focus:outline-none transition placeholder-moon/40">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" id="cust-address" placeholder="配送地址/超商門市" class="col-span-2 w-full bg-[#1F332D] border border-transparent focus:border-gold/40 rounded-lg p-3 text-starlight text-sm focus:outline-none transition placeholder-moon/40">
+                         <select id="payment-method" class="col-span-2 w-full bg-[#1F332D] border border-transparent focus:border-gold/40 rounded-lg p-3 text-starlight text-sm focus:outline-none transition placeholder-moon/40 appearance-none cursor-pointer">
+                            <option value="貨到付款">貨到付款</option>
+                            <option value="銀行轉帳">銀行轉帳</option>
+                            <option value="LINE Pay">LINE Pay</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="processCheckout()" class="w-full bg-gold/90 text-[#0F1A17] font-medium py-4 rounded-lg hover:bg-gold transition-all duration-500 flex items-center justify-center gap-3 shadow-gold-glow tracking-widest text-sm">
+                    送出訂單 <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-[#1F332D] border border-brand/40 text-starlight px-8 py-3 rounded-full shadow-2xl transition-all duration-700 translate-y-32 opacity-0 z-[120] font-light tracking-widest text-sm flex items-center gap-3">
+        <i class="fa-solid fa-check text-xs text-gold"></i> <span id="toast-msg">已加入購物車</span>
+    </div>
+
+    <script>
+        // --- 1. Enhanced Product Data ---
+        const categories = ["全系列", "文具紙品", "生活配件", "居家擺飾", "餐具系列"];
+        let currentCategory = "全系列";
+
+        const products = [
+            { id: 1, name: "微光祈禱手帳", price: 350, category: "文具紙品", desc: "記錄每一天的恩典與禱告。內頁採用適合鋼筆書寫的米色道林紙，附有每日靈修經文。", icon: "fa-book-bible" },
+            { id: 2, name: "「愛與平安」帆布袋", price: 490, category: "生活配件", desc: "12oz 厚磅帆布製作，可容納 A4 文件與筆電。印有手寫字體的經文，揹著祝福去旅行。", icon: "fa-bag-shopping" },
+            { id: 3, name: "經文木質擺飾", price: 520, category: "居家擺飾", desc: "手工雷雕胡桃木，溫潤質感。擺在書桌或床頭，時刻提醒神的應許不改變。", icon: "fa-tree" },
+            { id: 4, name: "星空十字架項鍊", price: 880, category: "生活配件", desc: "925 純銀鍍 18K 金。設計靈感來自伯利恆之星，微小卻閃耀，象徵指引與盼望。", icon: "fa-cross" },
+            { id: 5, name: "福音明信片套組", price: 150, category: "文具紙品", desc: "一套五張，每張都有不同的水彩手繪圖案與溫暖文字。傳遞手寫溫度給重要的人。", icon: "fa-envelope-open-text" },
+            { id: 6, name: "「五餅二魚」餐盤", price: 650, category: "餐具系列", desc: "陶瓷高溫燒製，適用微波爐與洗碗機。盤底印有五餅二魚圖案，紀念主的供應。", icon: "fa-utensils" }
+        ];
+
+        // --- 2. State ---
+        let cart = [];
+        let currentModalProductId = null;
+
+        // --- 3. Render Functions (Categories & Products) ---
+        function renderCategories() {
+            const container = document.getElementById('category-filters');
+            if (!container) return; // Add null check for container
+            container.innerHTML = categories.map(cat => `
+                <button onclick="setCategory('${cat}')" 
+                    class="category-btn px-6 py-2 rounded-full border border-white/5 text-moon/60 text-xs tracking-widest hover:text-gold hover:border-brand/30 transition duration-300 ${cat === currentCategory ? 'active' : ''}">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+        
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderProducts();
+        }
+
+        // Render Products
+        function renderProducts() {
+            const productListEl = document.getElementById('product-list');
+            if (!productListEl) return;
+
+            // Filter products
+            const filtered = currentCategory === "全系列" 
+                ? products 
+                : products.filter(p => p.category === currentCategory);
+
+            if (filtered.length === 0) {
+                productListEl.innerHTML = `<div class="col-span-full text-center text-moon/60 py-10 tracking-widest text-sm">此分類暫無商品</div>`;
+                return;
+            }
+
+            productListEl.innerHTML = filtered.map(product => `
+                <div class="glass-card rounded-2xl overflow-hidden group cursor-pointer" onclick="openProductModal(${product.id})">
+                    <div class="h-64 bg-[#1F332D] flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0F1A17] to-transparent opacity-60"></div>
+                        <i class="fa-solid ${product.icon} text-5xl text-brand/30 group-hover:text-gold transition duration-700 z-10 transform group-hover:scale-110 ease-out"></i>
+                        <div class="absolute w-24 h-24 bg-brand/5 rounded-full blur-3xl top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group-hover:bg-gold/10 transition duration-1000"></div>
+                        <!-- Hover Overlay -->
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition duration-500 flex items-center justify-center">
+                            <span class="text-starlight border border-white/30 px-6 py-2 rounded-full text-xs tracking-widest backdrop-blur-sm">查看詳情</span>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-lg font-medium text-starlight/90 tracking-wide">${product.name}</h3>
+                        </div>
+                        <p class="text-xs text-gold/60 mb-4 tracking-wider uppercase">${product.category}</p>
+                        <p class="text-moon/70 text-xs mb-6 h-8 leading-relaxed font-light tracking-wide line-clamp-2">${product.desc}</p>
+                        <div class="flex items-center justify-between mt-4">
+                            <span class="text-starlight/90 font-medium text-sm tracking-wide">NT$ ${product.price}</span>
+                            <button onclick="event.stopPropagation(); addToCart(${product.id})" class="w-8 h-8 rounded-full border border-brand/30 text-starlight/80 flex items-center justify-center hover:bg-gold hover:text-[#0F1A17] transition duration-300">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 4. Product Modal Logic ---
+        function openProductModal(id) {
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+            currentModalProductId = id;
+            document.getElementById('modal-img-icon').className = `fa-solid ${product.icon} text-8xl text-brand/30 group-hover:text-gold transition duration-700 transform group-hover:scale-110`;
+            document.getElementById('modal-title').innerText = product.name;
+            document.getElementById('modal-category').innerText = product.category;
+            document.getElementById('modal-price').innerText = `NT$ ${product.price}`;
+            document.getElementById('modal-desc').innerText = product.desc;
+            document.getElementById('modal-qty').value = 1;
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('product-modal-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); }, 10);
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('product-modal-content');
+            content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); currentModalProductId = null; }, 500);
+        }
+
+        function adjustModalQty(change) {
+            const input = document.getElementById('modal-qty');
+            let val = parseInt(input.value); val += change; if (val < 1) val = 1; input.value = val;
+        }
+
+        function addToCartFromModal() {
+            if (currentModalProductId === null) return;
+            const qty = parseInt(document.getElementById('modal-qty').value);
+            addToCart(currentModalProductId, qty);
+            closeProductModal();
+        }
+
+        // --- 5. Cart Logic (Simplified for brevity) ---
+        function addToCart(productId, qty = 1) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) existingItem.qty += qty; else cart.push({ ...product, qty: qty });
+            updateCartUI();
+            showToast(`${product.name} (x${qty}) 已加入`);
+        }
+        function removeFromCart(productId) { cart = cart.filter(item => item.id !== productId); updateCartUI(); }
+        function updateCartQty(productId, change) { const item = cart.find(item => item.id === productId); if (item) { item.qty += change; if (item.qty < 1) item.qty = 1; updateCartUI(); } }
+        function updateCartUI() {
+            const cartCountEl = document.getElementById('cart-count');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartTotalEl = document.getElementById('cart-total');
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            cartCountEl.innerText = totalItems;
+            if(totalItems > 0) { cartCountEl.classList.remove('hidden'); cartCountEl.classList.add('flex'); } else { cartCountEl.classList.add('hidden'); }
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            cartTotalEl.innerText = `NT$ ${totalPrice}`;
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-moon/40"><i class="fa-solid fa-basket-shopping text-3xl mb-4 opacity-50"></i><p class="tracking-widest text-sm font-light">尚未選購商品</p></div>`;
+            } else {
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex items-center gap-4 py-2 border-b border-brand/10 pb-2 last:border-0">
+                        <div class="w-12 h-12 bg-[#0F1A17] rounded-lg flex items-center justify-center text-moon/60 text-lg">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-starlight/90 text-sm tracking-wide font-light">${item.name}</h4>
+                            <div class="text-xs text-brand/60 mt-1">NT$ ${item.price}</div>
+                        </div>
+                        <div class="flex items-center bg-[#0F1A17] rounded px-1">
+                             <button onclick="updateCartQty(${item.id}, -1)" class="w-5 h-5 flex items-center justify-center text-moon hover:text-white text-xs">-</button>
+                             <span class="text-xs w-6 text-center text-starlight">${item.qty}</span>
+                             <button onclick="updateCartQty(${item.id}, 1)" class="w-5 h-5 flex items-center justify-center text-moon hover:text-white text-xs">+</button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-moon/60 hover:text-red-400/70 ml-2 transition">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- 6. UI Interactions ---
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const content = document.getElementById('drawer-content');
+            if (drawer.classList.contains('hidden')) { drawer.classList.remove('hidden'); setTimeout(() => { content.classList.remove('translate-x-full'); }, 10); } 
+            else { content.classList.add('translate-x-full'); setTimeout(() => { drawer.classList.add('hidden'); }, 700); }
+        }
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = toast.querySelector('i');
+            
+            msgEl.innerText = message;
+            
+            if (isError) {
+                toast.classList.replace('border-brand/40', 'border-red-400/50');
+                iconEl.className = 'fa-solid fa-circle-exclamation text-xs text-red-400';
+            } else {
+                toast.classList.replace('border-red-400/50', 'border-brand/40');
+                iconEl.className = 'fa-solid fa-check text-xs text-gold';
+            }
+
+            toast.classList.remove('translate-y-32', 'opacity-0');
+            setTimeout(() => { toast.classList.add('translate-y-32', 'opacity-0'); }, 3000);
+        }
+        function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+        
+        // --- 7. Checkout (Refined with Toast) ---
+        function processCheckout() {
+            if (cart.length === 0) return showToast("購物車是空的喔！", true);
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const payment = document.getElementById('payment-method').value;
+            if (!name || !phone || !address) return showToast("請填寫完整的訂購資料", true);
+            
+            let message = `【微光新事 訂單】\n------------------\n姓名：${name}\n電話：${phone}\n付款：${payment}\n配送：${address}\n------------------\n`;
+            let total = 0; cart.forEach(item => { const subtotal = item.price * item.qty; message += `• ${item.name} x${item.qty} ($${subtotal})\n`; total += subtotal; });
+            message += `------------------\n總計：NT$ ${total}\n`;
+            
+            const copyAndRedirect = () => {
+                showToast("訂單已複製，即將跳轉至 LINE");
+                setTimeout(() => {
+                    window.open('https://line.me/R/ti/p/@469cjlho', '_blank');
+                }, 1500);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                 navigator.clipboard.writeText(message).then(copyAndRedirect);
+            } else {
+                const textArea = document.createElement("textarea"); textArea.value = message; document.body.appendChild(textArea); textArea.select(); document.execCommand('copy'); document.body.removeChild(textArea); copyAndRedirect();
+            }
+        }
+
+        // --- 8. Blessing Logic (Refined with Toast) ---
+        function toggleBlessingModal() { const modal = document.getElementById('blessing-modal'); const content = document.getElementById('blessing-content'); if (modal.classList.contains('hidden')) { modal.classList.remove('hidden'); setTimeout(() => { content.classList.remove('scale-95', 'opacity-0'); content.classList.add('scale-100', 'opacity-100'); }, 10); } else { content.classList.remove('scale-100', 'opacity-100'); content.classList.add('scale-95', 'opacity-0'); setTimeout(() => { modal.classList.add('hidden'); }, 500); } }
+        function resetBlessing() { document.getElementById('blessing-input-area').classList.remove('hidden'); document.getElementById('blessing-result-area').classList.add('hidden'); document.getElementById('mood-input').value = ""; }
+        function generateBlessing() {
+            const input = document.getElementById('mood-input').value.toLowerCase();
+            const resultArea = document.getElementById('blessing-result-area');
+            const inputArea = document.getElementById('blessing-input-area');
+            if (input.trim() === "") return showToast("請告訴我一點你的心事 :)", true);
+            
+            // Simple DB logic kept from previous versions
+            const db = [
+                { keywords: ['累', '疲憊', '倦'], tag: '#安息', verse: '「凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。」', ref: '— 馬太福音 11:28', prayer: '主啊，我承認我累了。求你接手我肩上的重擔。' },
+                { keywords: ['擔心', '怕', '焦慮'], tag: '#不懼怕', verse: '「你不要害怕，因為我與你同在。」', ref: '— 以賽亞書 41:10', prayer: '親愛的天父，我把心中的擔憂交給你。' },
+                { keywords: ['難過', '傷心'], tag: '#安慰', verse: '「耶和華靠近傷心的人。」', ref: '— 詩篇 34:18', prayer: '主啊，你知道我的眼淚。求你親自擦去我的淚水。' }
+            ];
+            let selected = { tag: '#盼望', verse: '「耶和華說：我知道我向你們所懷的意念是賜平安的意念。」', ref: '— 耶利米書 29:11', prayer: '親愛的主，謝謝你對我有一份美好的計畫。' };
+            for (let item of db) { if (item.keywords.some(k => input.includes(k))) { selected = item; break; } }
+            document.getElementById('mood-tag').innerText = selected.tag;
+            document.getElementById('verse-text').innerText = selected.verse;
+            document.getElementById('verse-ref').innerText = selected.ref;
+            document.getElementById('prayer-text').innerText = selected.prayer;
+            inputArea.classList.add('hidden'); resultArea.classList.remove('hidden');
+        }
+
+        // --- 9. Background Animation with Fish & Stars ---
+        let canvas, ctx;
+        let width, height;
+        let stars = [], waves = [], fishes = [];
+
+        function initBackground() {
+            canvas = document.getElementById('bg-canvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+            
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            
+            // 1. Stars (Circles & Crosses)
+            stars = [];
+            const starCount = Math.floor((width * height) / 10000); 
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 1.5,
+                    alpha: Math.random() * 0.7,
+                    flashSpeed: 0.001 + Math.random() * 0.003,
+                    type: Math.random() > 0.8 ? 'cross' : 'circle' // Some are cross-shaped
+                });
+            }
+
+            // 2. Waves (Modified: 水波紋效果)
+            waves = [];
+            for(let i=0; i<6; i++) {
+                waves.push({
+                    y: height * 0.3 + (Math.random() * height * 0.5), // 分佈在畫面中段
+                    length: 0.005 + Math.random() * 0.01, // 增加波浪密度 (讓線條變彎曲)
+                    amplitude: 15 + Math.random() * 25,   // 適中的振幅 (像水面漣漪)
+                    frequency: 0.01,
+                    speed: 0.015 + Math.random() * 0.02,  // 加快流動速度
+                    offset: Math.random() * Math.PI * 2
+                });
+            }
+
+            // 3. Fishes (Ichthys Symbol) - Swimming Update
+            fishes = [];
+            const fishCount = 6;
+            for(let i=0; i<fishCount; i++) {
+                fishes.push({
+                    x: Math.random() * width,
+                    baseY: Math.random() * height * 0.8 + height * 0.1, // 基準深度
+                    size: 15 + Math.random() * 15,
+                    speed: 0.5 + Math.random() * 0.8, // 稍微加快一點
+                    alpha: 0.1 + Math.random() * 0.25,
+                    // 游動參數
+                    amp: 20 + Math.random() * 30, // 擺動幅度
+                    freq: 0.02 + Math.random() * 0.03, // 擺動頻率
+                    phase: Math.random() * Math.PI * 2 // 初始相位
+                });
+            }
+        }
+
+        // 修改後的繪圖函數：支援旋轉角度
+        function drawIchthys(ctx, x, y, size, alpha, rotation) {
+            ctx.save();
+            ctx.translate(x, y); // 移動到魚的位置
+            ctx.rotate(rotation); // 旋轉魚的角度
+            
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(203, 179, 122, ${alpha})`; // 香檳金魚
+            ctx.lineWidth = 1.2;
+            
+            // 繪製魚 (相對於中心點 0,0)
+            // 上弧線
+            ctx.moveTo(-size, 0);
+            ctx.quadraticCurveTo(0, -size, size, 0);
+            // 下弧線
+            ctx.moveTo(-size, 0);
+            ctx.quadraticCurveTo(0, size, size, 0);
+            // 魚尾
+            ctx.moveTo(size, 0);
+            ctx.lineTo(size + size * 0.6, -size * 0.5);
+            ctx.moveTo(size, 0);
+            ctx.lineTo(size + size * 0.6, size * 0.5);
+            
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawCrossStar(ctx, x, y, size, alpha) {
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(240, 242, 230, ${alpha})`;
+            // Vertical bar
+            ctx.fillRect(x - 0.5, y - size, 1, size * 2);
+            // Horizontal bar
+            ctx.fillRect(x - size, y - 0.5, size * 2, 1);
+            // Center glow
+            ctx.arc(x, y, 1, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function animateBackground() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            
+            // Waves
+            ctx.shadowBlur = 15; 
+            ctx.shadowColor = "rgba(42, 69, 61, 0.4)";
+            ctx.lineWidth = 1.5;
+            waves.forEach((wave) => {
+                ctx.beginPath(); ctx.moveTo(0, wave.y);
+                for (let x = 0; x < width; x++) { const y = wave.y + Math.sin(x * wave.length + wave.offset) * wave.amplitude * Math.sin(wave.offset * 0.5); ctx.lineTo(x, y); }
+                const gradient = ctx.createLinearGradient(0, 0, width, 0); 
+                gradient.addColorStop(0, "rgba(255, 255, 255, 0)"); 
+                gradient.addColorStop(0.5, "rgba(203, 179, 122, 0.3)"); // 波浪微光改為香檳金
+                gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+                ctx.strokeStyle = gradient; ctx.stroke(); wave.offset += wave.speed;
+            });
+            
+            // Fishes (Update: Swimming Motion)
+            ctx.shadowBlur = 0;
+            fishes.forEach(fish => {
+                // 水平移動
+                fish.x += fish.speed;
+                // 更新相位，產生擺動
+                fish.phase += fish.freq;
+                
+                // 計算垂直位移 (正弦波)
+                const yOffset = Math.sin(fish.phase) * fish.amp;
+                const currentY = fish.baseY + yOffset;
+                
+                // 計算旋轉角度 (根據正弦波的斜率/導數)
+                // 乘上一個係數讓角度自然一點
+                const rotation = Math.cos(fish.phase) * 0.35;
+
+                if(fish.x > width + 60) {
+                    fish.x = -60;
+                    fish.baseY = Math.random() * height * 0.8 + height * 0.1; // 重置深度
+                }
+                
+                drawIchthys(ctx, fish.x, currentY, fish.size, fish.alpha, rotation);
+            });
+
+            // Stars
+            ctx.shadowBlur = 5; ctx.shadowColor = "rgba(240, 242, 230, 0.8)";
+            stars.forEach(star => {
+                star.alpha += star.flashSpeed; if (star.alpha > 0.8 || star.alpha < 0.2) star.flashSpeed *= -1;
+                
+                if (star.type === 'cross') {
+                    drawCrossStar(ctx, star.x, star.y, star.radius * 3, Math.abs(star.alpha));
+                } else {
+                    ctx.beginPath(); ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2); 
+                    ctx.fillStyle = `rgba(240, 242, 230, ${Math.abs(star.alpha)})`; 
+                    ctx.fill();
+                }
+            });
+            
+            requestAnimationFrame(animateBackground);
+        }
+        window.addEventListener('resize', initBackground);
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderProducts();
+            initBackground();
+            if (canvas && ctx) animateBackground();
+        });
+    </script>
+</body>
+</html>
